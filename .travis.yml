@@ -1,24 +1,18 @@
 language: php
+
+# Lowest supported PHP version and the migration target.
 php:
-  - "7.0"
-  - "7.1"
-  - "7.2"
-before_script:
-  - composer selfupdate
+  - 8.4
+  - 8.5
 
-install:
-    - composer self-update
-    - composer install
+# Temporary, until the shared Travis PR is merged: take the shared scripts and
+# imports from its branch. Switch both back to master afterwards.
+env:
+  global:
+    - shared_travis_branch=feat/php-8.6
 
-cache:
-    directories:
-        - $HOME/.composer/cache
-
-script:
-    - vendor/bin/codecept run unit
-    - vendor/bin/phpcs src
-
-notifications:
-  email:
-    on_success: never
-    on_failure: change
+import:
+  - source: flash-global/travis-public:common.yml@feat/php-8.6
+    mode: deep_merge_append
+  - source: flash-global/travis-public:php/common.yml@feat/php-8.6
+    mode: deep_merge_append

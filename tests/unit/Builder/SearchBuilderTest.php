@@ -2,7 +2,7 @@
 namespace Tests\Fei\Service\Filer\Client\Builder;
 
 use Codeception\Test\Unit;
-use Codeception\Util\Stub;
+use Codeception\Stub;
 use Fei\Service\Filer\Client\Builder\Fields\Category;
 use Fei\Service\Filer\Client\Builder\Fields\Context;
 use Fei\Service\Filer\Client\Builder\Fields\Filename;
@@ -10,6 +10,8 @@ use Fei\Service\Filer\Client\Builder\SearchBuilder;
 
 class SearchBuilderTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testFilename()
     {
         $builder = new SearchBuilder();
@@ -54,7 +56,7 @@ class SearchBuilderTest extends Unit
         
         $this->assertInstanceOf(Filename::class, $builder->__call('filename', null));
 
-        $this->setExpectedException(\Exception::class);
+        $this->expectException(\Exception::class);
 
         $builder->fakeMethode();
     }

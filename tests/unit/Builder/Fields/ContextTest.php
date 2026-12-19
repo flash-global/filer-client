@@ -9,6 +9,8 @@ use Fei\Service\Filer\Client\Builder\SearchBuilder;
 
 class ContextTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testBuild()
     {
         $builder = new SearchBuilder();

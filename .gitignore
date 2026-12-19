@@ -4,3 +4,5 @@ tests/_data/saveAs/*
 !tests/_data/saveAs/.gitkeep
 .DS_Store
 .idea/
+tests/_support/_generated
+composer.lock

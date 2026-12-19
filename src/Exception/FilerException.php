@@ -20,7 +20,8 @@ class FilerException extends \RuntimeException
      */
     public static function createWithRequestException(RequestException $e)
     {
-        if ($e->getResponse() !== null) {
+        // Guzzle 8 only exposes the response on ResponseException and its subclasses
+        if (method_exists($e, 'getResponse') && $e->getResponse() !== null) {
             $data = json_decode($e->getResponse()->getBody()->getContents(), true);
 
             if (isset($data['code']) && isset($data['error'])) {

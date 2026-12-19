@@ -17,6 +17,7 @@ use Fei\Service\Filer\Entity\File;
 use Fei\Service\Filer\Validator\FileValidator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Pool;
 use GuzzleHttp\Psr7\Request;
 
@@ -119,15 +120,20 @@ class Filer extends AbstractApiClient implements FilerInterface
     /**
      * {@inheritdoc}
      */
-    public function uploadByChunks(File $file, $flags = null, callable $fulfilled = null, callable $rejected = null)
+    public function uploadByChunks(File $file, $flags = null, ?callable $fulfilled = null, ?callable $rejected = null)
     {
         if ($flags & self::NEW_REVISION && $file->getUuid() === null) {
             throw new ValidationException('UUID must be set when adding a new revision');
         }
 
         if (is_null($rejected)) {
-            $rejected = function (RequestException $reason, $index) {
-                throw FilerException::createWithRequestException($reason);
+            $rejected = function ($reason, $index) {
+                if ($reason instanceof RequestException) {
+                    throw FilerException::createWithRequestException($reason);
+                }
+
+                // Since Guzzle 7 a connection failure is no longer a RequestException
+                throw new FilerException($reason->getMessage(), $reason->getCode(), $reason);
             };
         }
 
@@ -165,7 +171,7 @@ class Filer extends AbstractApiClient implements FilerInterface
      * @param callable|null $rejected
      * @return string
      */
-    protected function saveFile(File $file, $method, $uri, callable $fulfilled = null, callable $rejected = null)
+    protected function saveFile(File $file, $method, $uri, ?callable $fulfilled = null, ?callable $rejected = null)
     {
         $totalChunks = (int) ceil($file->getFile()->getSize() / $this->getChunkSize());
 
@@ -227,7 +233,8 @@ class Filer extends AbstractApiClient implements FilerInterface
             if (is_callable($fulfilled)) {
                 $fulfilled($response, 1);
             }
-        } catch (RequestException $e) {
+        } catch (TransferException $e) {
+            // TransferException: since Guzzle 7 a connection failure is no longer a RequestException
             $rejected($e, 1);
         }
 
@@ -435,7 +442,8 @@ class Filer extends AbstractApiClient implements FilerInterface
             $stream = $response->getBody();
 
             // if we get a binary stream we save it
-            if (ctype_print($stream) === false) {
+            // ctype_print() is always false for a stream object (passing one is deprecated since PHP 8.1)
+            if (!is_string($stream) || ctype_print($stream) === false) {
                 $file = $this->retrieve($uuid);
                 $path = (substr($path, -1) === '/') ? $path : $path . '/';
 
@@ -472,6 +480,13 @@ class Filer extends AbstractApiClient implements FilerInterface
 
             if (!is_null($requestException)) {
                 throw FilerException::createWithRequestException($requestException);
+            }
+
+            // Since Guzzle 7 a connection failure is no longer a RequestException: keep reporting it as before
+            $previous = $e->getPrevious();
+
+            if ($previous instanceof TransferException) {
+                throw new FilerException($previous->getMessage(), $previous->getCode(), $previous);
             }
 
             throw new FilerException($e->getMessage(), $e->getCode(), $e);
