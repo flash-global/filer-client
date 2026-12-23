@@ -8,6 +8,8 @@ use Fei\Service\Filer\Entity\File;
 
 class FileWrapperTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testFilerAccessors()
     {
         $expected = new Filer([]);
@@ -28,10 +30,10 @@ class FileWrapperTest extends Unit
 
     public function testGetDataWhenDataAreNotAlreadyLoaded()
     {
-        $fileMock = $this->getMockBuilder(File::class)->setMethods(['getData'])->getMock();
+        $fileMock = $this->getMockBuilder(File::class)->onlyMethods(['getData'])->getMock();
         $fileMock->expects($this->once())->method('getData')->willReturn('fake-data');
 
-        $filerMock = $this->getMockBuilder(Filer::class)->setMethods(['getFileBinary'])->getMock();
+        $filerMock = $this->getMockBuilder(Filer::class)->onlyMethods(['getFileBinary'])->getMock();
         $filerMock->expects($this->once())->method('getFileBinary')->willReturn($fileMock);
 
         $filerWrapper = new FileWrapper($filerMock);

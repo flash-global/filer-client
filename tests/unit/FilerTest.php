@@ -2,7 +2,7 @@
 
 namespace Tests\Fei\Service\Filer\Client;
 
-use Codeception\Util\Stub;
+use Codeception\Stub;
 use Fei\ApiClient\ApiClientException;
 use Fei\ApiClient\RequestDescriptor;
 use Fei\ApiClient\ResponseDescriptor;
@@ -29,6 +29,10 @@ use PHPUnit\Framework\TestCase;
  */
 class FilerTest extends TestCase
 {
+    use \LegacyAttributeAssertions;
+
+    use \LegacyMockExpectations;
+
     public function testChunkSizeAccessors()
     {
         $filer = new Filer();
@@ -57,7 +61,7 @@ class FilerTest extends TestCase
     {
         $filer = new Filer();
 
-        $this->setExpectedException(ValidationException::class);
+        $this->expectException(ValidationException::class);
 
         $filer->upload(new File());
     }
@@ -66,7 +70,8 @@ class FilerTest extends TestCase
     {
         $filer = new Filer();
 
-        $this->setExpectedException(FilerException::class, 'Asynchronous Transport has to be set');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Asynchronous Transport has to be set');
 
         $filer->upload($this->getValidFileInstance(), Filer::ASYNC_UPLOAD);
     }
@@ -78,7 +83,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -107,11 +112,11 @@ class FilerTest extends TestCase
     {
         $filer = $this->getMockBuilder(Filer::class)
             ->setConstructorArgs([[Filer::OPTION_BASEURL => 'http://url']])
-            ->setMethods(['createUuid'])
+            ->onlyMethods(['createUuid'])
             ->getMock();
         $filer->expects($this->once())->method('createUuid')->willReturn('bck1:22b52127-7dbd-4294-81f4-8638906c646a');
 
-        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -141,10 +146,10 @@ class FilerTest extends TestCase
     {
         $filer = new Filer([Filer::OPTION_BASEURL => 'http://url']);
 
-        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willThrowException(new TransportException());
 
-        $this->setExpectedException(FilerException::class);
+        $this->expectException(FilerException::class);
 
         $filer->setAsyncTransport($transport);
 
@@ -158,7 +163,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -190,7 +195,8 @@ class FilerTest extends TestCase
     {
         $filer = new Filer();
 
-        $this->setExpectedException(ValidationException::class, 'UUID must be set when adding a new revision');
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('UUID must be set when adding a new revision');
 
         $file = $this->getValidFileInstance();
         $file->setUuid(null);
@@ -205,7 +211,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -237,7 +243,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(AsyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -269,7 +275,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -298,17 +304,18 @@ class FilerTest extends TestCase
     {
         $filer = new Filer();
 
-        $this->setExpectedException(FilerException::class, 'Synchronous Transport has to be set');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Synchronous Transport has to be set');
 
         $filer->retrieve('test');
     }
 
     public function testRetrieveFileDoesNotExist()
     {
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
 
         $filer = $this->getMockBuilder(Filer::class)
-            ->setMethods(['fetch'])
+            ->onlyMethods(['fetch'])
             ->getMock();
 
         $filer->setTransport($transport);
@@ -326,7 +333,8 @@ class FilerTest extends TestCase
             ->method('fetch')
             ->willThrowException($filerException);
 
-        $this->setExpectedException(FilerException::class, 'File not found');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('File not found');
 
         $return = $filer->retrieve('abcd:aca798ec-032b-481e-8514-561867d7ecdb');
 
@@ -339,12 +347,14 @@ class FilerTest extends TestCase
 
         $request1 = new RequestDescriptor();
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
-        $transport->expects($this->once())->method('send')->withConsecutive(
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
+        $transport->expects($this->once())->method('send')->with($this->consecutiveArguments(
             [$this->callback(function (RequestDescriptor $requestDescriptor) use (&$request1) {
-                return $request1 = $requestDescriptor;
+                $request1 = $requestDescriptor;
+
+                return true;
             })]
-        )->willReturnOnConsecutiveCalls(
+        ))->willReturnOnConsecutiveCalls(
             (new ResponseDescriptor())->setBody(json_encode([
                 "data" => [
                     "id" => 19,
@@ -388,7 +398,8 @@ class FilerTest extends TestCase
     {
         $filer = new Filer([Filer::OPTION_BASEURL => 'http://url']);
 
-        $this->setExpectedException(FilerException::class, 'Synchronous Transport has to be set');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Synchronous Transport has to be set');
 
         $filer->delete('fake-uuid');
     }
@@ -400,7 +411,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -432,7 +443,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -461,7 +472,8 @@ class FilerTest extends TestCase
     {
         $filer = new Filer([Filer::OPTION_BASEURL => 'http://url']);
 
-        $this->setExpectedException(FilerException::class, 'Synchronous Transport has to be set');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Synchronous Transport has to be set');
 
         $filer->truncate('fake-uuid');
     }
@@ -473,7 +485,7 @@ class FilerTest extends TestCase
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -502,14 +514,15 @@ class FilerTest extends TestCase
     {
         $filer = new Filer([Filer::OPTION_BASEURL => 'http://url']);
 
-        $this->setExpectedException(FilerException::class, 'Synchronous Transport has to be set');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Synchronous Transport has to be set');
 
         $filer->serve('fake-uuid');
     }
 
     public function testServe()
     {
-        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->setMethods(['getBody'])->getMock();
+        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->onlyMethods(['getBody'])->getMock();
         $responseDescriptor->expects($this->once())->method('getBody')->willReturn('binary-data');
 
         $file = $this->getValidFileInstance();
@@ -520,7 +533,7 @@ class FilerTest extends TestCase
             'fpassthru' => null
         ]);
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $filer->setTransport($transport);
 
         $returned = $filer->serve($file->getUuid());
@@ -538,7 +551,7 @@ class FilerTest extends TestCase
             'retrieve' => $file
         ]);
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $filer->setTransport($transport);
 
         $returned = $filer->serve($file->getUuid());
@@ -550,14 +563,15 @@ class FilerTest extends TestCase
     {
         $filer = new Filer([Filer::OPTION_BASEURL => 'http://url']);
 
-        $this->setExpectedException(FilerException::class, 'Synchronous Transport has to be set');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Synchronous Transport has to be set');
 
         $filer->save('fake-uuid', '/my/path');
     }
 
     public function testSaveWhenResponseBodyIsNotAValidStream()
     {
-        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->setMethods(['getBody'])->getMock();
+        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->onlyMethods(['getBody'])->getMock();
         $responseDescriptor->expects($this->once())->method('getBody')->willReturn('binary-data');
 
         $file = $this->getValidFileInstance();
@@ -566,7 +580,7 @@ class FilerTest extends TestCase
             'send' => $responseDescriptor
         ]);
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $filer->setTransport($transport);
 
         $filer->save($file->getUuid(), __DIR__ . '/../_data/');
@@ -581,7 +595,7 @@ class FilerTest extends TestCase
             $data .= $fileObject->fgets();
         }
 
-        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->setMethods(['getBody'])->getMock();
+        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->onlyMethods(['getBody'])->getMock();
         $responseDescriptor->expects($this->once())->method('getBody')->willReturn($data);
 
         $file = $this->getValidFileInstance();
@@ -591,7 +605,7 @@ class FilerTest extends TestCase
             'send' => $responseDescriptor,
             'retrieve' => $file
         ]);
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $filer->setTransport($transport);
 
         $filer->save($file->getUuid(), __DIR__ . '/../_data/');
@@ -604,7 +618,7 @@ class FilerTest extends TestCase
     public function testGetFileBinary()
     {
 
-        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->setMethods(['getBody'])->getMock();
+        $responseDescriptor = $this->getMockBuilder(ResponseDescriptor::class)->onlyMethods(['getBody'])->getMock();
         $responseDescriptor->expects($this->once())->method('getBody')->willReturn('binary-data');
 
         $file = $this->getValidFileInstance();
@@ -623,7 +637,8 @@ class FilerTest extends TestCase
     {
         $filer = new Filer();
 
-        $this->setExpectedException(FilerException::class, 'Synchronous Transport has to be set');
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Synchronous Transport has to be set');
 
         $filer->createUuid(1);
     }
@@ -643,17 +658,38 @@ class FilerTest extends TestCase
 JSON
         );
 
-        $previous = new RequestException('test', new Request('POST', 'test'), $response);
+        $previous = RequestException::create(new Request('POST', 'test'), $response);
         $exception = new ApiClientException('Test', 0, $previous);
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willThrowException($exception);
 
         $filer->setTransport($transport);
 
-        $this->setExpectedException(FilerException::class, 'Backend not found for this category of file', 400);
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Backend not found for this category of file');
+        $this->expectExceptionCode(400);
 
         $filer->createUuid(10);
+    }
+
+    public function testConnectionFailureIsReportedWithTheGuzzleMessage()
+    {
+        $filer = new Filer([Filer::OPTION_BASEURL => 'http://url']);
+
+        // since Guzzle 7 a ConnectException is no longer a RequestException
+        $previous = new \GuzzleHttp\Exception\ConnectException('Connection refused', new Request('POST', 'test'));
+        $exception = new ApiClientException('An error occurred while transporting a request', 0, $previous);
+
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
+        $transport->expects($this->once())->method('send')->willThrowException($exception);
+
+        $filer->setTransport($transport);
+
+        $this->expectException(FilerException::class);
+        $this->expectExceptionMessage('Connection refused');
+
+        $filer->createUuid(1);
     }
 
     public function testCreatedUuid()
@@ -663,7 +699,7 @@ JSON
         $request = new RequestDescriptor();
         $flag = null;
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport) {
                 $request = $requestDescriptor;
@@ -699,7 +735,7 @@ JSON
             ->setFilename('fake-filename')
             ->toArray();
 
-        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMockForAbstractClass();
+        $transport = $this->getMockBuilder(SyncTransportInterface::class)->getMock();
         $transport->expects($this->once())->method('send')->willReturnCallback(
             function (RequestDescriptor $requestDescriptor, $mFlag) use (&$request, &$flag, $transport, $arr) {
                 $request = $requestDescriptor;
@@ -739,7 +775,7 @@ JSON
 
         $filer = $this->getMockBuilder(Filer::class)
             ->enableOriginalConstructor()
-            ->setMethods(['createUuid', 'getClient'])
+            ->onlyMethods(['createUuid', 'getClient'])
             ->getMock();
 
         $filer->setChunkSize(1000);
@@ -747,7 +783,7 @@ JSON
         $client = $this->getMockBuilder(Client::class)
             ->getMock();
 
-        $client->method('sendAsync')->willReturn(new Response());
+        $client->method('sendAsync')->willReturn(new \GuzzleHttp\Promise\FulfilledPromise(new Response()));
 
         $filer->expects($this->once())->method('createUuid')->with($file->getCategory())->willReturn('uuid');
         $filer->expects($this->once())->method('getClient')->willReturn($client);

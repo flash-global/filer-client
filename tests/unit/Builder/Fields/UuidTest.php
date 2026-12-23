@@ -2,7 +2,7 @@
 namespace Tests\Fei\Service\Filer\Client\Builder\Fields;
 
 use Codeception\Test\Unit;
-use Codeception\Util\Stub;
+use Codeception\Stub;
 use Fei\Service\Filer\Client\Builder\Fields\Category;
 use Fei\Service\Filer\Client\Builder\Fields\Context;
 use Fei\Service\Filer\Client\Builder\Fields\Filename;
@@ -12,6 +12,8 @@ use Fei\Service\Filer\Client\Builder\SearchBuilder;
 
 class UuidTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testBuild()
     {
         $builder = new SearchBuilder();
@@ -36,8 +38,8 @@ class UuidTest extends Unit
 
     public function testEqual()
     {
-        $uuid = Stub::make(Uuid::class, [
-            'build' => Stub::once()
+        $uuid = $this->make(Uuid::class, [
+            'build' => \Codeception\Stub\Expected::once()
         ]);
 
         $this->assertEquals($uuid, $uuid->equal('fake-uuid'));

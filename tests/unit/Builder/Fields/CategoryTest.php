@@ -2,7 +2,7 @@
 namespace Tests\Fei\Service\Filer\Client\Builder\Fields;
 
 use Codeception\Test\Unit;
-use Codeception\Util\Stub;
+use Codeception\Stub;
 use Fei\Service\Filer\Client\Builder\Fields\Category;
 use Fei\Service\Filer\Client\Builder\Fields\Context;
 use Fei\Service\Filer\Client\Builder\Fields\Filename;
@@ -11,6 +11,8 @@ use Fei\Service\Filer\Client\Builder\SearchBuilder;
 
 class CategoryTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testBuild()
     {
         $builder = new SearchBuilder();
