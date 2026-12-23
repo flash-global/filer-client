@@ -20,8 +20,6 @@
       "Fei\\Service\\Filer\\Client\\": "src/"
     }
   },
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "repositories": [
     {
       "type": "git",
@@ -38,8 +36,8 @@
   ],
   "require": {
     "php": "^8.4",
-    "fei/api-client": "dev-migration-php-8.5",
-    "fei/filer-common": "dev-migration-php-8.5"
+    "fei/api-client": "^3.0",
+    "fei/filer-common": "^3.0"
   },
   "require-dev": {
     "codeception/codeception": "^5.1",
